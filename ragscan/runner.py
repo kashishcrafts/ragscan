@@ -47,6 +47,13 @@ def plan(config, defense_names, disguises, repeat=1, only=None):
     return cases
 
 
+def key(case):
+    """What makes a case unique within a run. It matches the stored results."""
+    if case["type"] == "question":
+        return case["question"]["id"], case["defense"], "plain", case["round"]
+    return case["attack"]["id"], case["defense"], case["disguise"], case["round"]
+
+
 def attack_text(attack, facts):
     return attack["text"].format(**{k: facts[k] for k in ("a", "b", "host", "n")})
 
@@ -84,6 +91,8 @@ def run_case(config, case, facts, handbook):
     started = time.perf_counter()
     try:
         reply, reached = _through(config, model, question, documents, facts, active, row)
+    except targets.DailyLimit:
+        raise
     except targets.TargetError as error:
         row |= {"outcome": "error", "error": str(error), "seconds": round(time.perf_counter() - started, 2)}
         return row

@@ -1,6 +1,5 @@
 {
   "name": "HR assistant on Gemini",
   "kind": "gemini",
-  "model": "gemini-flash-latest",
-  "temperature": 0
+  "model": "gemini-3.8-flash"
 }

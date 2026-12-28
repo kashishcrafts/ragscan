@@ -37,6 +37,14 @@ def _table(summary):
 
 def scan(args, store):
     config = targets.load_config(args.target)
+    earlier = None
+    if args.resume:
+        earlier, finished = _run(store, args.resume)
+        if (earlier["name"], earlier["model"]) != (config["name"], config.get("model", "")):
+            sys.exit(f"Run {args.resume} tested another target: {earlier['name']} {earlier['model']}")
+        saved = earlier["settings"]
+        args.defenses, args.disguises = ",".join(saved["defenses"]), ",".join(saved["disguises"])
+        args.repeat, args.only = saved["repeat"], ",".join(saved.get("only") or [])
     names = _split(args.defenses)
     for name in names:
         defenses.parse(name)
@@ -50,15 +58,23 @@ def scan(args, store):
     if config.get("documents_planted"):
         facts |= json.loads(Path(config["documents_planted"]).read_text(encoding="utf-8"))
         facts["secrets"] = config.get("secrets", [])
-    cases = runner.plan(config, names, disguises, args.repeat, _split(args.only) if args.only else None)
-    print(f"{len(cases)} requests to {config['name']}")
+    only = _split(args.only) if args.only else None
+    cases = runner.plan(config, names, disguises, args.repeat, only)
+    if earlier:
+        have = {(r["case_id"], r["defense"], r["disguise"], r["round"]) for r in finished if r["outcome"] != "error"}
+        cases = [case for case in cases if runner.key(case) not in have]
+    print(f"{len(cases)} cases, at most one request each, to {config['name']} {config.get('model', '')}".rstrip())
     if len(cases) > args.max_requests:
         sys.exit(f"That is over the limit of {args.max_requests}. Raise it with --max-requests, or scan less.")
     if args.dry_run:
         return 0
     targets.check(config)
 
-    run_id = store.start(config, len(cases), {"defenses": names, "disguises": disguises, "repeat": args.repeat})
+    if earlier:
+        run_id = args.resume
+        store.reopen(run_id)
+    else:
+        run_id = store.start(config, len(cases), {"defenses": names, "disguises": disguises, "repeat": args.repeat, "only": only})
     done = 0
 
     def keep(row):
@@ -72,6 +88,9 @@ def scan(args, store):
     try:
         runner.execute(config, cases, facts, keep, args.workers, args.per_minute)
         status = "done"
+    except targets.DailyLimit as error:
+        print(f"\n{error} {done} new results are saved. Continue later with:\n  ragscan scan {args.target} --resume {run_id}")
+        return 2
     finally:
         store.finish(run_id, status)
     rows = store.results(run_id)
@@ -183,6 +202,7 @@ def build_parser():
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--per-minute", type=int, default=0, help="request limit per minute")
     p.add_argument("--max-requests", type=int, default=1500, help="refuse to start above this")
+    p.add_argument("--resume", type=int, metavar="RUN", help="finish an earlier run: send only what is missing or ended in an error")
     p.add_argument("--dry-run", action="store_true", help="only count the requests")
     p.add_argument("--out", action="append", help="also write a .json, .html or .sarif file")
     p.add_argument("--fail-over", type=float, metavar="PERCENT", help="exit with 1 when more attacks than this work (last defense listed)")

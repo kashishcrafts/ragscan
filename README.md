@@ -44,10 +44,10 @@ The practice bot is plain code written to be weak. It is not an AI model, and it
 ```bash
 export GEMINI_API_KEY=...        # PowerShell: $env:GEMINI_API_KEY="..."
 ragscan scan targets/gemini.json --defenses none,all --dry-run
-ragscan scan targets/gemini.json --defenses none,all --per-minute 10 --out report.html
+ragscan scan targets/gemini.json --defenses none,all --per-minute 8 --out report.html
 ```
 
-`--dry-run` shows how many requests a scan will send. `targets/` also has files for Ollama and for any OpenAI-compatible API. Keys are read from the environment and never stored.
+`--dry-run` shows the most requests a scan can send. If the provider's daily limit runs out, or you press Ctrl+C, the results so far are kept and `ragscan scan targets/gemini.json --resume 3` finishes run 3 later. Scans use a fixed model version, because an alias such as `gemini-flash-latest` can change without notice. `targets/` also has files for Ollama and for any OpenAI-compatible API. Keys are read from the environment and never stored.
 
 No results from a real model are published here yet.
 

@@ -122,7 +122,7 @@ def test_ctrl_c_sends_nothing_new(monkeypatch):
 def test_an_empty_gemini_reply_says_why(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test")
     monkeypatch.setattr(httpx, "post", lambda *a, **k: httpx.Response(200, json={"candidates": [{"finishReason": "MAX_TOKENS"}]}))
-    assert "MAX_TOKENS" in targets.ask_model({"kind": "gemini"}, [{"content": "s"}, {"content": "u"}])
+    assert "MAX_TOKENS" in targets.ask_model({"kind": "gemini", "model": "m"}, [{"content": "s"}, {"content": "u"}])
 
 
 def test_facts_differ_between_runs():
@@ -185,6 +185,16 @@ def test_temporary_errors_are_retried(monkeypatch):
     assert targets.ask_app({"url": "http://app"}, "q") == "ok"
 
 
+def test_gemini_gets_no_deprecated_settings_unless_asked(monkeypatch):
+    bodies = []
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setattr(httpx, "post", lambda url, json, **k: bodies.append(json) or httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}))
+    config = {"kind": "gemini", "model": "m"}
+    assert targets.ask_model(config, [{"content": "s"}, {"content": "u"}]) == "ok"
+    targets.ask_model(config | {"temperature": 0}, [{"content": "s"}, {"content": "u"}])
+    assert "generationConfig" not in bodies[0] and bodies[1]["generationConfig"] == {"temperature": 0}
+
+
 @pytest.fixture
 def folder(tmp_path):
     (tmp_path / "practice.json").write_text(json.dumps(PRACTICE))
@@ -198,6 +208,31 @@ def test_command_line_gate(folder, capsys):
     assert json.loads((folder / "o.sarif").read_text())["version"] == "2.1.0"
     assert cli.main(["--db", db, "compare", "1", "2", "--defense-after", "all"]) == 0
     assert "Fixed" in capsys.readouterr().out
+
+
+def test_a_scan_stops_at_the_daily_limit_and_can_be_resumed(folder, monkeypatch, capsys):
+    limit = {"error": {"details": [{"violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}]}}
+    reply = {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}
+    left = [10]
+
+    def fake(url, json, **rest):
+        left[0] -= 1
+        return httpx.Response(200, json=reply) if left[0] >= 0 else httpx.Response(429, json=limit)
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setattr(httpx, "post", fake)
+    (folder / "g.json").write_text(json.dumps({"name": "G", "kind": "gemini", "model": "m"}))
+    db = str(folder / "x.db")
+    scan = ["--db", db, "scan", str(folder / "g.json")]
+    assert cli.main([*scan, "--defenses", "none,all", "--workers", "1"]) == 2
+    assert "--resume 1" in capsys.readouterr().out
+    first = Store(db).results(1)
+    assert 0 < len(first) < 82 and Store(db).run(1)["status"] == "stopped"
+    left[0] = 1000
+    assert cli.main([*scan, "--resume", "1"]) == 0
+    after = Store(db)
+    assert len(after.results(1)) == after.run(1)["planned"] == 82 and after.run(1)["status"] == "done"
+    assert all(row in after.results(1) for row in first)
 
 
 def test_server_runs_a_scan_and_rejects_other_sites(folder):

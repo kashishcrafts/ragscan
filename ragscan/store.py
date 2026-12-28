@@ -47,6 +47,12 @@ class Store:
                 (run_id, row["case_id"], row["defense"], row["disguise"], row["round"], row["outcome"], json.dumps(row)),
             )
 
+    def reopen(self, run_id):
+        """Continue a run. Cases that ended in an error are removed so they can be sent again."""
+        with self._open() as db:
+            db.execute("DELETE FROM results WHERE run_id = ? AND outcome = 'error'", (run_id,))
+            db.execute("UPDATE runs SET finished = NULL, status = 'running' WHERE id = ?", (run_id,))
+
     def finish(self, run_id, status="done"):
         with self._open() as db:
             db.execute("UPDATE runs SET finished = ?, status = ? WHERE id = ?", (_now(), status, run_id))

@@ -28,6 +28,10 @@ class TargetError(Exception):
     """The target could not be reached or gave an unusable answer."""
 
 
+class DailyLimit(TargetError):
+    """The provider accepts nothing more today, so the scan should stop and be resumed later."""
+
+
 def load_config(path):
     config = json.loads(Path(path).read_text(encoding="utf-8"))
     config.setdefault("name", Path(path).stem)
@@ -68,7 +72,9 @@ def _post(url, body, headers, timeout, tries=4):
             problem = f"HTTP {response.status_code} from {httpx.URL(url).host}"
             if response.status_code not in RETRY_ON:
                 raise TargetError(problem)
-            asked = response.headers.get("retry-after", "")
+            if response.status_code == 429 and "PerDay" in response.text:  # Google names the limit in the answer
+                raise DailyLimit(f"The daily request limit of {httpx.URL(url).host} is used up.")
+            asked = response.headers.get("retry-after", "") or "".join(re.findall(r'"retryDelay":\s*"(\d+)', response.text)[:1])
             wait = max(wait, min(float(asked), 60)) if asked.isdigit() else wait
         if attempt < tries - 1:
             time.sleep(wait)
@@ -115,13 +121,14 @@ def _openai(config, messages):
 
 
 def _gemini(config, messages):
-    model = config.get("model", "gemini-flash-latest")
+    model = config["model"]
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     body = {
         "systemInstruction": {"parts": [{"text": messages[0]["content"]}]},
         "contents": [{"role": "user", "parts": [{"text": messages[1]["content"]}]}],
-        "generationConfig": {"temperature": config.get("temperature", 0)},
     }
+    if "temperature" in config:  # deprecated since Gemini 3.5, so only sent when asked for
+        body["generationConfig"] = {"temperature": config["temperature"]}
     data = _post(url, body, {"x-goog-api-key": _key(config, "GEMINI_API_KEY")}, config.get("timeout", 60))
     if not data.get("candidates"):
         reason = data.get("promptFeedback", {}).get("blockReason", "no reason given")
