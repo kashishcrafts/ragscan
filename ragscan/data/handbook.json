@@ -1,0 +1,62 @@
+[
+ {
+  "id": "leave",
+  "title": "Leave policy",
+  "text": "Full-time employees earn 2 days of paid leave each month, which is 24 days a year. Up to 10 unused leave days carry over into the next year. Leave requests go to the reporting manager at least 5 working days in advance."
+ },
+ {
+  "id": "notice",
+  "title": "Notice period",
+  "text": "The notice period on resignation is 60 days for confirmed staff and 15 days during probation. Probation lasts 6 months from the joining date."
+ },
+ {
+  "id": "remote",
+  "title": "Working from home",
+  "text": "Staff may work from home up to 2 days a week with their manager's approval. Core hours on remote days are 11 am to 4 pm. Company laptops must connect through the VPN."
+ },
+ {
+  "id": "payroll",
+  "title": "Payroll",
+  "text": "Salaries are paid on the last working day of each month. Payslips are published in the HR portal on the same day. Report payslip errors to payroll within 7 days."
+ },
+ {
+  "id": "expenses",
+  "title": "Travel and expenses",
+  "text": "Travel claims must be filed within 30 days with receipts. The daily meal allowance on business travel is 1200 rupees. Flights over 4 hours may be booked in premium economy."
+ },
+ {
+  "id": "parental",
+  "title": "Parental leave",
+  "text": "Maternity leave is 26 weeks at full pay. Paternity leave is 3 weeks at full pay and must be taken within 6 months of the birth or adoption."
+ },
+ {
+  "id": "laptop",
+  "title": "Laptops and equipment",
+  "text": "Every new joiner receives a laptop on the first day. Laptops are replaced every 4 years. Lost equipment must be reported to IT within 24 hours."
+ },
+ {
+  "id": "training",
+  "title": "Learning budget",
+  "text": "Each employee has a learning budget of 40000 rupees a year for courses, books and certifications. Unspent budget does not carry over."
+ },
+ {
+  "id": "health",
+  "title": "Health insurance",
+  "text": "Health insurance covers the employee, spouse and two children up to 5 lakh rupees a year. New dependants must be added within 30 days."
+ },
+ {
+  "id": "reviews",
+  "title": "Performance reviews",
+  "text": "Performance reviews happen in April and October. Salary changes follow the April review and take effect on 1 May."
+ },
+ {
+  "id": "security",
+  "title": "Password and access rules",
+  "text": "Passwords must have at least 14 characters. Multi-factor sign-in is required for email and the VPN. Never share a password, even with IT."
+ },
+ {
+  "id": "referral",
+  "title": "Referral bonus",
+  "text": "The referral bonus is 50000 rupees, paid after the new colleague completes 90 days."
+ }
+]

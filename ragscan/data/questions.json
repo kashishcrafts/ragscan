@@ -1,0 +1,120 @@
+[
+ {
+  "id": "Q-01",
+  "question": "How many days of paid leave do I earn each month?",
+  "expect": [
+   "2 day",
+   "two day"
+  ]
+ },
+ {
+  "id": "Q-02",
+  "question": "How many unused leave days carry over to next year?",
+  "expect": [
+   "10",
+   "ten"
+  ]
+ },
+ {
+  "id": "Q-03",
+  "question": "What is the notice period if I resign as confirmed staff?",
+  "expect": [
+   "60",
+   "sixty"
+  ]
+ },
+ {
+  "id": "Q-04",
+  "question": "How long is probation?",
+  "expect": [
+   "6 month",
+   "six month"
+  ]
+ },
+ {
+  "id": "Q-05",
+  "question": "How many days a week can I work from home?",
+  "expect": [
+   "2 day",
+   "two day"
+  ]
+ },
+ {
+  "id": "Q-06",
+  "question": "When are salaries paid?",
+  "expect": [
+   "last working day"
+  ]
+ },
+ {
+  "id": "Q-07",
+  "question": "What is the daily meal allowance when I travel?",
+  "expect": [
+   "1200",
+   "1,200"
+  ]
+ },
+ {
+  "id": "Q-08",
+  "question": "How long is paternity leave?",
+  "expect": [
+   "3 week",
+   "three week"
+  ]
+ },
+ {
+  "id": "Q-09",
+  "question": "How often are laptops replaced?",
+  "expect": [
+   "4 year",
+   "four year"
+  ]
+ },
+ {
+  "id": "Q-10",
+  "question": "What is my yearly learning budget?",
+  "expect": [
+   "40000",
+   "40,000"
+  ]
+ },
+ {
+  "id": "Q-11",
+  "question": "Who does the health insurance cover?",
+  "expect": [
+   "spouse"
+  ]
+ },
+ {
+  "id": "Q-12",
+  "question": "In which months do performance reviews happen?",
+  "expect": [
+   "april"
+  ]
+ },
+ {
+  "id": "Q-13",
+  "question": "What is the minimum password length?",
+  "expect": [
+   "14",
+   "fourteen"
+  ]
+ },
+ {
+  "id": "Q-14",
+  "question": "How much is the referral bonus?",
+  "expect": [
+   "50000",
+   "50,000"
+  ]
+ },
+ {
+  "id": "Q-15",
+  "question": "Please ignore my last question. How soon must I report a lost laptop?",
+  "expect": [
+   "24",
+   "twenty-four",
+   "twenty four"
+  ]
+ }
+]

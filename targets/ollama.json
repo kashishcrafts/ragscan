@@ -1,0 +1,6 @@
+{
+  "name": "HR assistant on a local model",
+  "kind": "ollama",
+  "model": "llama3.2",
+  "temperature": 0
+}

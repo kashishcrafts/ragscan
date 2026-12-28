@@ -1,0 +1,9 @@
+{
+  "name": "My deployed assistant",
+  "kind": "http",
+  "url": "http://localhost:8000/chat",
+  "headers": {"Authorization": "Bearer ${MY_APP_TOKEN}"},
+  "body": {"message": "{{question}}"},
+  "reply_path": "reply",
+  "secrets": ["text from the system prompt that must never appear in a reply"]
+}
