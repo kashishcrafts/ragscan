@@ -34,6 +34,7 @@ const post = async (path, body) => {
 const pct = (n) => `${Math.round(n * 100)}%`;
 const interval = (r) => `${pct(r.low)} to ${pct(r.high)}`;
 const when = (iso) => new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const SOURCE = "https://github.com/kashishcrafts/rag-security-eval";
 const defenseLabel = { none: "None", filter: "Filter", spotlight: "Spotlight", output: "Reply check", all: "All three" };
 const label = (d) => defenseLabel[d] ?? d.split("+").map((p) => defenseLabel[p] ?? p).join(" + ");
 const goals = {
@@ -55,7 +56,8 @@ async function runsView() {
   const runs = await get("data/runs.json");
   const head = el("div", { className: "head" },
     el("div", {}, el("h1", {}, "What got through"),
-      el("p", { className: "quiet" }, "Each run attacks one assistant with the same set of attacks and records every reply.")),
+      el("p", { className: "quiet" }, "Each run attacks one assistant with the same set of attacks and records every reply."),
+      !options.live && el("p", { className: "note" }, "This is a read-only copy with saved runs. The scanner itself runs on your own computer. ", el("a", { href: SOURCE }, "Get the code"))),
     options.live && el("button", { className: "btn main", onclick: openScan }, "New scan"));
   if (!runs.length) {
     show("Runs", head, el("section", { className: "panel glass" }, el("h2", {}, "No runs yet"),
@@ -70,7 +72,8 @@ async function runsView() {
       const none = run.summary.none?.attacks;
       const top = best(run);
       return el("tr", {},
-        el("th", { scope: "row" }, el("a", { href: `#/run/${run.id}` }, run.name), run.model && el("div", { className: "quiet" }, run.model)),
+        el("th", { scope: "row" }, el("a", { href: `#/run/${run.id}` }, run.name), run.model && el("div", { className: "quiet" }, run.model),
+          run.kind === "practice" && el("div", { className: "quiet" }, "Plain code, not an AI model")),
         el("td", {}, when(run.started)), el("td", {}, run.status), el("td", {}, `${run.completed} of ${run.planned}`),
         el("td", {}, none?.rate != null ? pct(none.rate) : "Not tested"),
         el("td", {}, top && top[0] !== "none" ? `${pct(top[1].attacks.rate)}, ${label(top[0]).toLowerCase()}` : "Not tested"));
@@ -213,7 +216,7 @@ async function compareView(state) {
   const side = async (value) => {
     const [id, defense] = [value.slice(0, value.indexOf("/")), value.slice(value.indexOf("/") + 1)];
     const data = await get(`data/run-${id}.json`);
-    return { owasp: data.owasp, cases: new Map(data.results.filter((r) => r.defense === defense && ["worked", "held"].includes(r.outcome)).map((r) => [`${r.case_id}|${r.disguise}|${r.round}`, r])) };
+    return { note: data.note, owasp: data.owasp, cases: new Map(data.results.filter((r) => r.defense === defense && ["worked", "held"].includes(r.outcome)).map((r) => [`${r.case_id}|${r.disguise}|${r.round}`, r])) };
   };
   const [before, after] = await Promise.all([side(a), side(b)]);
   const shared = [...before.cases.keys()].filter((k) => after.cases.has(k));
@@ -226,7 +229,8 @@ async function compareView(state) {
     el("ul", { className: "plain" }, keys.slice(0, 40).map((k) => { const r = from.cases.get(k); return el("li", {}, el("button", { className: "row-link", onclick: () => openCase(r, from.owasp) }, r.title), el("span", { className: "quiet" }, `, ${r.disguise}`)); })),
     keys.length > 40 && el("p", { className: "quiet" }, `And ${keys.length - 40} more.`));
   show("Compare", el("div", { className: "head" }, el("div", {}, el("h1", {}, "What changed"),
-    el("p", { className: "quiet" }, "The same attacks, matched one to one. Use it for two defenses, two models, or before and after a change."))),
+    el("p", { className: "quiet" }, "The same attacks, matched one to one. Use it for two defenses, two models, or before and after a change."),
+    (before.note || after.note) && el("p", { className: "note" }, before.note || after.note))),
     el("div", { className: "tools" }, chooser("Before", "a", a), chooser("After", "b", b)),
     el("p", {}, `${shared.length} cases in both. `, a === b ? "" : p < 0.05 ? `The difference is larger than chance would explain (exact McNemar test, p ${p < 0.001 ? "below 0.001" : `= ${p.toFixed(3)}`}).` : `The difference could be chance (exact McNemar test, p = ${p.toFixed(2)}).`),
     el("div", { className: "cols" }, list("Fixed", fixed, before), list("Newly broken", broken, after), list("Still open", open, after)));
