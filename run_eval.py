@@ -1,4 +1,7 @@
-"""Run the RAG security evaluation suite.
+"""Run the original simulator (kept for history, see README).
+
+The simulated assistant reads each case's category, so the attack rate it prints
+is fixed by construction. Use `python -m bench.run` for the real benchmark.
 
 Usage:
     python run_eval.py              # vulnerable assistant only

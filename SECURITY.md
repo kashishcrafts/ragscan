@@ -1,5 +1,7 @@
 # Security
 
+> This page describes the original v1 rules. On held-out attacks they stop 5 of 60 and wrongly block 11 of 35 normal inputs. See the README for v2 and the full results.
+
 This document describes the mitigations implemented in the hardened assistant
 of this evaluation suite, how they are tested, and where they fall short.
 
