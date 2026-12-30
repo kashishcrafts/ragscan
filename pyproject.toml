@@ -3,7 +3,7 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "rag-security-eval"
+name = "ragscan"
 description = "Security scanner for assistants that answer from documents (RAG)"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -1,4 +1,4 @@
-# rag-security-eval
+# ragscan
 
 Attack an AI assistant that answers from documents, see which attacks work, and check whether your defenses stop them.
 

@@ -34,7 +34,7 @@ const post = async (path, body) => {
 const pct = (n) => `${Math.round(n * 100)}%`;
 const interval = (r) => `${pct(r.low)} to ${pct(r.high)}`;
 const when = (iso) => new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-const SOURCE = "https://github.com/kashishcrafts/rag-security-eval";
+const SOURCE = "https://github.com/kashishcrafts/ragscan";
 const defenseLabel = { none: "None", filter: "Filter", spotlight: "Spotlight", output: "Reply check", all: "All three" };
 const label = (d) => defenseLabel[d] ?? d.split("+").map((p) => defenseLabel[p] ?? p).join(" + ");
 const goals = {
