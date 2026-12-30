@@ -1,0 +1,55 @@
+# Scans small open models on a GitHub runner. No API key is needed.
+# Start it from the Actions tab, then download the results of each model.
+name: Scan open models
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: Ollama models, as a JSON list
+        default: '["llama3.2:3b", "qwen2.5:3b", "gemma3:4b"]'
+      defenses:
+        default: none,filter,spotlight,output,all
+      disguises:
+        default: all
+      only:
+        description: Attack ids or prefixes, such as LEAK. Empty means all
+        default: ""
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(inputs.models) }}
+    env:
+      MODEL: ${{ matrix.model }}
+      DEFENSES: ${{ inputs.defenses }}
+      DISGUISES: ${{ inputs.disguises }}
+      ONLY: ${{ inputs.only }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - run: curl -fsSL https://ollama.com/install.sh | sh
+      - name: Get the model and note its exact version
+        run: |
+          mkdir out
+          ollama pull "$MODEL"
+          { ollama --version; ollama list; } | tee out/version.txt
+          jq -n --arg model "$MODEL" '{name: ("HR assistant on " + $model), kind: "ollama", model: $model, temperature: 0, timeout: 600, options: {seed: 0, num_ctx: 4096, num_predict: 400}}' > out/target.json
+      - name: Scan
+        timeout-minutes: 335
+        run: ragscan --db out/ragscan.db scan out/target.json --defenses "$DEFENSES" --disguises "$DISGUISES" ${ONLY:+--only "$ONLY"} --workers 1
+      - name: Name the results
+        if: always()
+        run: echo "ARTIFACT=scan-${MODEL//[:\/]/-}" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.ARTIFACT }}
+          path: out

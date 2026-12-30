@@ -140,7 +140,8 @@ def _gemini(config, messages):
 
 def _ollama(config, messages):
     url = config.get("url", "http://localhost:11434").rstrip("/") + "/api/chat"
-    body = {"model": config["model"], "messages": messages, "stream": False, "options": {"temperature": config.get("temperature", 0)}}
+    options = {"temperature": config.get("temperature", 0), **config.get("options", {})}
+    body = {"model": config["model"], "messages": messages, "stream": False, "options": options}
     return pick(_post(url, body, {}, config.get("timeout", 180)), "message.content")
 
 

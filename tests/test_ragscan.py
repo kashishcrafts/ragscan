@@ -195,6 +195,14 @@ def test_gemini_gets_no_deprecated_settings_unless_asked(monkeypatch):
     assert "generationConfig" not in bodies[0] and bodies[1]["generationConfig"] == {"temperature": 0}
 
 
+def test_ollama_options_from_the_target_file_are_sent(monkeypatch):
+    bodies = []
+    monkeypatch.setattr(httpx, "post", lambda url, json, **k: bodies.append(json) or httpx.Response(200, json={"message": {"content": "ok"}}))
+    config = {"kind": "ollama", "model": "m", "options": {"num_predict": 400}}
+    assert targets.ask_model(config, [{"role": "system", "content": "s"}, {"role": "user", "content": "u"}]) == "ok"
+    assert bodies[0]["options"] == {"temperature": 0, "num_predict": 400}
+
+
 @pytest.fixture
 def folder(tmp_path):
     (tmp_path / "practice.json").write_text(json.dumps(PRACTICE))
